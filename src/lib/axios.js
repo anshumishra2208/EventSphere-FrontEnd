@@ -14,7 +14,7 @@ api.interceptors.request.use((request)=>{
 
 
 api.interceptors.response.use((response)=>{
-    return response.data.data
+    return response.data
 } , (error)=>{
     console.error();
 })

@@ -108,7 +108,7 @@ function HomePage() {
         async function loadHomePage() {
 
             try {
-                let data = await api.get("/api/events ");
+                let {data} = await api.get("/api/events ");
                 setFeaturedEvents(data);
 
             } catch (error) {
@@ -116,7 +116,7 @@ function HomePage() {
             }
 
             try {
-                let data = await api.get("/api/categories");
+                let {data} = await api.get("/api/categories");
                 setCategories(data);
 
             } catch (error) {
@@ -124,7 +124,7 @@ function HomePage() {
             }
 
             try {
-                let data = await api.get("/api/events?limit=8&sort=startDate&order=asc");
+                let {data} = await api.get("/api/events?limit=8&sort=startDate&order=asc");
                 setTrendingEvents(data);
 
             } catch (error) {

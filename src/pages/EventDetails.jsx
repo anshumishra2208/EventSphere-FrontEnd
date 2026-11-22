@@ -53,13 +53,13 @@ export default function EventDetailsPage() {
             setIsLoading(true);
             try {
 
-                let data = await api.get(
+                let {data} = await api.get(
                     `/api/events/${slug}`,
                 );
                 setEvent(data);
 
                 
-                let reviewsData = await api.get(
+                let {data : reviewsData} = await api.get(
                     `/api/events/${data.id || data._id}/reviews`,
                 );
                 setReviews(reviewsData);
