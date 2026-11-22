@@ -118,7 +118,10 @@ export default function EventDetailsPage() {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] hover:bg-stone-50 text-stone-700"
                     >
                         <span>
-                            <Bookmark className="w-4 h-4" />
+                            <Bookmark className={`w-4 h-4 transition-colors ${isFavourite
+                                ? "fill-[#E65100] text-[#E65100]"
+                                : "text-stone-600"
+                                }}`} />
                         </span>
                         <span>Save</span>
                     </button>

@@ -264,7 +264,7 @@ export default function ExplorePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pt-2 border-b border-[#EBE8DF] pb-3">
         <div className="flex items-center gap-2 flex-wrap">
           <span>
-            Showing <strong className="text-stone-800">4</strong> events of 42
+            Showing <strong className="text-stone-800">{event.length}</strong> events of {pagination.total}
           </span>
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
@@ -316,9 +316,12 @@ export default function ExplorePage() {
 
         {/* Bottom indicator */}
         <div ref={ref} className="py-6 flex justify-center">
-          <div className="flex items-center gap-2 text-xs text-stone-400 bg-amber-300">
-            empty div
-          </div>
+          {pagination.hasMore && (
+            <div className="flex items-center gap-2 text-xs text-stone-500">
+              <span className="w-4 h-4 border-2 border-[#E65100] border-t-transparent rounded-full animate-spin" />
+              <span>Unfolding more community gatherings...</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
