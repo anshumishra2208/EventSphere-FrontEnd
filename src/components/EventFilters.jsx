@@ -5,6 +5,10 @@ export default function EventFilterBar() {
 
     const dispatch = useDispatch();
 
+    function handleFilter(f){
+dispatch(setFormat(f))
+    }
+
     return (
         <div className="space-y-4">
             {/* Top Search & Primary Filters Row */}
@@ -189,12 +193,10 @@ export default function EventFilterBar() {
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-stone-700">Format:</span>
                     {
-                        ["", "All Formats", "In-Person", "Online", "Hybrid"].map((f, i) => {
+                        ["", "in-person", "online", "hybrid"].map((f, i) => {
                             return <button
                                 key={i}
-                                onClick={()=>{
-                                    useDispatch(setFormat(f))
-                                }}
+                                onClick={()=>handleFilter(f)}
                                 type="button"
                                 className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
                             >

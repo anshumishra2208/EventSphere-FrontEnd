@@ -14,10 +14,11 @@ export default function ExplorePage() {
   const [pagination,setPagination] = useState({});
   const [isMoreLoading,setIsMoreLoading] = useState(false)
 
+  const filter = useSelector((state)=> state.filter);
+
   const { ref, inView } = useInView({
     threshold: 0
   })
-
 
 
   async function fetchEvents(page = 1, append = false) {
@@ -30,7 +31,7 @@ export default function ExplorePage() {
     }
 
     try {
-      const response = await api.get(`/api/events?page=${page}`);
+      const response = await api.get(`/api/events?page=${page}&format=${filter.format}`);
       setPagination(response.pagination);
       if (append) {
         setEvent((prev) => [...prev, ...response.data]);
@@ -47,7 +48,7 @@ export default function ExplorePage() {
 
   useEffect(() => {
     fetchEvents(1,false);
-  }, [])
+  }, [filter.format])
 
   useEffect(() => {
 
