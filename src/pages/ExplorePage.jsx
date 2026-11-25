@@ -2,26 +2,34 @@ import EventCard from '@/components/EventCard';
 import EventFilterBar from '@/components/EventFilters';
 import Skeleton from '@/components/Skeleton';
 import api from '@/lib/axios';
-import { useEffect, useState } from 'react';
+import { setFormat } from '@/store/slices/filterSlice';
+import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
+import {useSearchParams} from "react-router"
 
 export default function ExplorePage() {
 
   const [event, setEvent] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [pagination,setPagination] = useState({});
-  const [isMoreLoading,setIsMoreLoading] = useState(false)
+  const [isMoreLoading,setIsMoreLoading] = useState(false);
+  const [searchParams,setSearchParams] = useSearchParams();
 
   const filter = useSelector((state)=> state.filter);
+  const dispatch = useDispatch();
 
   const { ref, inView } = useInView({
     threshold: 0
   })
 
 
+  const activeRequest = useRef(0);
+
   async function fetchEvents(page = 1, append = false) {
+
+    const thisRequest = ++activeRequest.current;
 
     if(page===1){
     setIsLoading(true)
@@ -30,9 +38,21 @@ export default function ExplorePage() {
       setIsMoreLoading(true)
     }
 
+    const params = new URLSearchParams();
+    params.set("page" , page);
+    if(filter.format){
+      params.set("format" , filter.format)
+    }
+
     try {
-      const response = await api.get(`/api/events?page=${page}&format=${filter.format}`);
-      setPagination(response.pagination);
+      const response = await api.get(`/api/events?${params.toString()}`);
+      
+
+      if(thisRequest !== activeRequest.current){
+        return
+      }
+       setPagination(response.pagination);
+
       if (append) {
         setEvent((prev) => [...prev, ...response.data]);
       }
@@ -49,6 +69,16 @@ export default function ExplorePage() {
   useEffect(() => {
     fetchEvents(1,false);
   }, [filter.format])
+
+  useEffect(()=>{
+    const urlFormat = searchParams.get("format");
+    if(urlFormat){
+      dispatch(setFormat(urlFormat))
+    }
+    else{
+      dispatch(setFormat(""))
+    }
+  } , [searchParams , dispatch]);
 
   useEffect(() => {
 

@@ -1,12 +1,24 @@
 import { setFormat } from "@/store/slices/filterSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router"
 
 export default function EventFilterBar() {
 
     const dispatch = useDispatch();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const filter = useSelector((state)=> state.filter)
+    const activeFormat = searchParams.get("format") || filter.format;
 
-    function handleFilter(f){
-dispatch(setFormat(f))
+    function handleFilter(format) {
+        dispatch(setFormat(format));
+        const params = new URLSearchParams();
+        if (format) {
+            params.set("format", format);
+        }
+        else {
+            params.delete("format")
+        }
+        setSearchParams(params)
     }
 
     return (
@@ -196,11 +208,14 @@ dispatch(setFormat(f))
                         ["", "in-person", "online", "hybrid"].map((f, i) => {
                             return <button
                                 key={i}
-                                onClick={()=>handleFilter(f)}
+                                onClick={() => handleFilter(f)}
                                 type="button"
-                                className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+                                className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${activeFormat === f
+                                        ? "bg-stone-800 text-white border-stone-800"
+                                        : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                                    }`}
                             >
-                                {f === "" ? "All Formats" : f}
+                                {f ? f : "All Formats"}
                             </button>
                         })
                     }
