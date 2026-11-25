@@ -1,4 +1,4 @@
-import { setFormat } from "@/store/slices/filterSlice";
+import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router"
 
@@ -6,17 +6,29 @@ export default function EventFilterBar() {
 
     const dispatch = useDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
-    const filter = useSelector((state)=> state.filter)
+    const filter = useSelector((state) => state.filter)
     const activeFormat = searchParams.get("format") || filter.format;
 
-    function handleFilter(format) {
-        dispatch(setFormat(format));
-        const params = new URLSearchParams();
-        if (format) {
-            params.set("format", format);
+        function handleFilter(format) {
+            dispatch(setFormat(format));
+            const params = new URLSearchParams(searchParams);
+            if (format) {
+                params.set("format", format);
+            }
+            else {
+                params.delete("format")
+            }
+            setSearchParams(params)
+        }
+
+    function handleIsPaid(entry) {
+        dispatch(setIsPaid(entry));
+        const params = new URLSearchParams(searchParams);
+        if (entry !== undefined && entry !== null && entry !== "") {
+            params.set("isPaid", String(entry))
         }
         else {
-            params.delete("format")
+            params.delete("isPaid")
         }
         setSearchParams(params)
     }
@@ -211,8 +223,8 @@ export default function EventFilterBar() {
                                 onClick={() => handleFilter(f)}
                                 type="button"
                                 className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${activeFormat === f
-                                        ? "bg-stone-800 text-white border-stone-800"
-                                        : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                                    ? "bg-stone-800 text-white border-stone-800"
+                                    : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
                                     }`}
                             >
                                 {f ? f : "All Formats"}
@@ -226,20 +238,32 @@ export default function EventFilterBar() {
                 <div className="flex items-center gap-2">
                     <span className="font-semibold text-stone-700">Admission:</span>
                     <button
+                        onClick={() => handleIsPaid("")}
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === "" || null
+                                ? "bg-stone-800 text-white border-stone-800"
+                                : "bg-white border-[#DDD9CE] text-stone-600"
+                            }`}
                     >
                         All
                     </button>
                     <button
+                        onClick={() => handleIsPaid(false)}
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === false
+                                ? "bg-emerald-700 text-white border-emerald-700"
+                                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                            }`}
                     >
                         Free
                     </button>
                     <button
+                        onClick={() => handleIsPaid(true)}
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === true
+                            ? "bg-stone-800 text-white border-stone-800"
+                            : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                            }`}
                     >
                         Paid
                     </button>

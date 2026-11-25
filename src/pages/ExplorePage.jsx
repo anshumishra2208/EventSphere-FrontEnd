@@ -2,22 +2,22 @@ import EventCard from '@/components/EventCard';
 import EventFilterBar from '@/components/EventFilters';
 import Skeleton from '@/components/Skeleton';
 import api from '@/lib/axios';
-import { setFormat } from '@/store/slices/filterSlice';
+import { setFormat, setIsPaid } from '@/store/slices/filterSlice';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import {useSearchParams} from "react-router"
+import { useSearchParams } from "react-router"
 
 export default function ExplorePage() {
 
   const [event, setEvent] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [pagination,setPagination] = useState({});
-  const [isMoreLoading,setIsMoreLoading] = useState(false);
-  const [searchParams,setSearchParams] = useSearchParams();
+  const [pagination, setPagination] = useState({});
+  const [isMoreLoading, setIsMoreLoading] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const filter = useSelector((state)=> state.filter);
+  const filter = useSelector((state) => state.filter);
   const dispatch = useDispatch();
 
   const { ref, inView } = useInView({
@@ -31,27 +31,31 @@ export default function ExplorePage() {
 
     const thisRequest = ++activeRequest.current;
 
-    if(page===1){
-    setIsLoading(true)
+    if (page === 1) {
+      setIsLoading(true)
     }
-    else{
+    else {
       setIsMoreLoading(true)
     }
 
     const params = new URLSearchParams();
-    params.set("page" , page);
-    if(filter.format){
-      params.set("format" , filter.format)
+    params.set("page", page);
+    if (filter.format) {
+      params.set("format", filter.format)
     }
+    if (filter.isPaid !== undefined && filter.isPaid !== null && filter.isPaid !== "") {
+      params.set("isPaid", String(filter.isPaid))
+    }
+
 
     try {
       const response = await api.get(`/api/events?${params.toString()}`);
-      
 
-      if(thisRequest !== activeRequest.current){
+
+      if (thisRequest !== activeRequest.current) {
         return
       }
-       setPagination(response.pagination);
+      setPagination(response.pagination);
 
       if (append) {
         setEvent((prev) => [...prev, ...response.data]);
@@ -67,28 +71,36 @@ export default function ExplorePage() {
   }
 
   useEffect(() => {
-    fetchEvents(1,false);
-  }, [filter.format])
+    fetchEvents(1, false);
+  }, [filter.format, filter.isPaid])
 
-  useEffect(()=>{
+  useEffect(() => {
     const urlFormat = searchParams.get("format");
-    if(urlFormat){
+    if (urlFormat) {
       dispatch(setFormat(urlFormat))
     }
-    else{
+    else {
       dispatch(setFormat(""))
     }
-  } , [searchParams , dispatch]);
+
+    const urlIsPaid = searchParams.get("isPaid");
+    if (urlIsPaid) {
+      dispatch(setIsPaid(urlIsPaid === "true" ? true : false))
+    }
+    else{
+      dispatch(setIsPaid(""));
+    }
+  }, [searchParams, dispatch]);
 
   useEffect(() => {
 
-    if(inView && !isLoading && !isMoreLoading && pagination.hasMore){
+    if (inView && !isLoading && !isMoreLoading && pagination.hasMore) {
       const timer = setTimeout(() => {
-      fetchEvents(pagination.nextPage , true)
-    }, 200);
-    return ()=> clearTimeout(timer);
+        fetchEvents(pagination.nextPage, true)
+      }, 200);
+      return () => clearTimeout(timer);
     }
- 
+
   }, [inView])
 
   return (
@@ -104,7 +116,7 @@ export default function ExplorePage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <EventFilterBar/>
+      <EventFilterBar />
 
       {/* Results Header with Active Filter Tags */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pt-2 border-b border-[#EBE8DF] pb-3">
