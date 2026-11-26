@@ -88,7 +88,7 @@ export default function ExplorePage() {
       dispatch(setIsPaid(urlIsPaid === "true" ? true : false))
     }
     else{
-      dispatch(setIsPaid(""));
+      dispatch(setIsPaid(""))
     }
   }, [searchParams, dispatch]);
 

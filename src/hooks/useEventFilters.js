@@ -1,0 +1,49 @@
+import { useMemo } from "react";
+import { useSearchParams } from "react-router"
+export function useEventFilters() {
+
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    function updateParams(update) {
+
+        const params = new URLSearchParams(searchParams);
+
+        Object.entries(update).forEach(([key, val]) => {
+
+            if (val !== null && val !== undefined && val !== "") {
+                params.set(key, String(val));
+            }
+
+            else {
+                params.delete(key)
+            }
+            setSearchParams(params)
+        })
+
+    }
+
+    const filters = useMemo(() => {
+
+        const isPaid = searchParams.get("isPaid");
+
+        return {
+            format: searchParams.get("format") || "",
+            isPaid: isPaid === "true" ? true : isPaid === "false" ? false : ""
+        }
+    },[searchParams])
+
+    function apiQueryString(){
+        const params = new URLSearchParams();
+        if(filters.format){
+            params.set("format",filters.format)
+        }
+        if(filters.isPaid!== undefined && filters.isPaid!== null && filters.isPaid!== ""){
+            params.set("isPaid" , String(filters.isPaid))
+        }
+        return params.toString()
+    }
+
+    return {
+        updateParams,filters,apiQueryString,searchParams
+    }
+}

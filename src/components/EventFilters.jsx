@@ -1,3 +1,4 @@
+import { useEventFilters } from "@/hooks/useEventFilters";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router"
@@ -8,6 +9,8 @@ export default function EventFilterBar() {
     const [searchParams, setSearchParams] = useSearchParams();
     const filter = useSelector((state) => state.filter)
     const activeFormat = searchParams.get("format") || filter.format;
+
+    const {updateParams} = useEventFilters()
 
         function handleFilter(format) {
             dispatch(setFormat(format));
@@ -20,6 +23,8 @@ export default function EventFilterBar() {
             }
             setSearchParams(params)
         }
+
+        // updateParams({format})
 
     function handleIsPaid(entry) {
         dispatch(setIsPaid(entry));
