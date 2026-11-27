@@ -7,35 +7,17 @@ export default function EventFilterBar() {
 
     const dispatch = useDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
-    const filter = useSelector((state) => state.filter)
-    const activeFormat = searchParams.get("format") || filter.format;
 
-    const {updateParams} = useEventFilters()
+    const activeFormat = searchParams.get("format")
+
+    const {updateParams,filters} = useEventFilters()
 
         function handleFilter(format) {
-            dispatch(setFormat(format));
-            const params = new URLSearchParams(searchParams);
-            if (format) {
-                params.set("format", format);
-            }
-            else {
-                params.delete("format")
-            }
-            setSearchParams(params)
-        }
-
-        // updateParams({format})
+            updateParams({format})
+        }   
 
     function handleIsPaid(entry) {
-        dispatch(setIsPaid(entry));
-        const params = new URLSearchParams(searchParams);
-        if (entry !== undefined && entry !== null && entry !== "") {
-            params.set("isPaid", String(entry))
-        }
-        else {
-            params.delete("isPaid")
-        }
-        setSearchParams(params)
+        updateParams({isPaid : entry})
     }
 
     return (
@@ -245,7 +227,7 @@ export default function EventFilterBar() {
                     <button
                         onClick={() => handleIsPaid("")}
                         type="button"
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === "" || null
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === "" || null
                                 ? "bg-stone-800 text-white border-stone-800"
                                 : "bg-white border-[#DDD9CE] text-stone-600"
                             }`}
@@ -255,7 +237,7 @@ export default function EventFilterBar() {
                     <button
                         onClick={() => handleIsPaid(false)}
                         type="button"
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === false
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === false
                                 ? "bg-emerald-700 text-white border-emerald-700"
                                 : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
                             }`}
@@ -265,7 +247,7 @@ export default function EventFilterBar() {
                     <button
                         onClick={() => handleIsPaid(true)}
                         type="button"
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filter.isPaid === true
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === true
                             ? "bg-stone-800 text-white border-stone-800"
                             : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
                             }`}

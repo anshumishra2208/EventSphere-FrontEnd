@@ -1,13 +1,12 @@
 import EventCard from '@/components/EventCard';
 import EventFilterBar from '@/components/EventFilters';
 import Skeleton from '@/components/Skeleton';
+import { useEventFilters } from '@/hooks/useEventFilters';
 import api from '@/lib/axios';
 import { setFormat, setIsPaid } from '@/store/slices/filterSlice';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import { useSearchParams } from "react-router"
 
 export default function ExplorePage() {
 
@@ -15,15 +14,12 @@ export default function ExplorePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [pagination, setPagination] = useState({});
   const [isMoreLoading, setIsMoreLoading] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
 
-  const filter = useSelector((state) => state.filter);
-  const dispatch = useDispatch();
+  const {updateParams,filters,apiQueryString,searchParams} = useEventFilters()
 
   const { ref, inView } = useInView({
     threshold: 0
   })
-
 
   const activeRequest = useRef(0);
 
@@ -38,19 +34,9 @@ export default function ExplorePage() {
       setIsMoreLoading(true)
     }
 
-    const params = new URLSearchParams();
-    params.set("page", page);
-    if (filter.format) {
-      params.set("format", filter.format)
-    }
-    if (filter.isPaid !== undefined && filter.isPaid !== null && filter.isPaid !== "") {
-      params.set("isPaid", String(filter.isPaid))
-    }
-
-
     try {
-      const response = await api.get(`/api/events?${params.toString()}`);
 
+      const response = await api.get(`/api/events?${apiQueryString()}&page=${page}`);
 
       if (thisRequest !== activeRequest.current) {
         return
@@ -72,25 +58,9 @@ export default function ExplorePage() {
 
   useEffect(() => {
     fetchEvents(1, false);
-  }, [filter.format, filter.isPaid])
+  }, [filters])
 
-  useEffect(() => {
-    const urlFormat = searchParams.get("format");
-    if (urlFormat) {
-      dispatch(setFormat(urlFormat))
-    }
-    else {
-      dispatch(setFormat(""))
-    }
-
-    const urlIsPaid = searchParams.get("isPaid");
-    if (urlIsPaid) {
-      dispatch(setIsPaid(urlIsPaid === "true" ? true : false))
-    }
-    else{
-      dispatch(setIsPaid(""))
-    }
-  }, [searchParams, dispatch]);
+  
 
   useEffect(() => {
 

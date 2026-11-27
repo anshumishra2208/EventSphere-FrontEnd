@@ -32,7 +32,10 @@ export function useEventFilters() {
         }
     },[searchParams])
 
+
+    
     function apiQueryString(){
+        
         const params = new URLSearchParams();
         if(filters.format){
             params.set("format",filters.format)
@@ -44,6 +47,9 @@ export function useEventFilters() {
     }
 
     return {
-        updateParams,filters,apiQueryString,searchParams
+        updateParams,
+        filters,
+        apiQueryString,
+        searchParams
     }
 }
