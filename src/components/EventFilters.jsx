@@ -10,10 +10,12 @@ export default function EventFilterBar() {
     const dispatch = useDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
     const [categories, setCategories] = useState([]);
-    const [isLoading,setIsLoading] = useState(true)
+    const [isLoading, setIsLoading] = useState(true);
+    const [searchVal, setSearchVal] = useState("");
 
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
+    console.log(searchVal);
 
     const { updateParams, filters } = useEventFilters()
 
@@ -24,7 +26,6 @@ export default function EventFilterBar() {
                 let { data } = await api.get("/api/categories");
                 setCategories(data);
                 setIsLoading(false);
-                console.log(data);
 
             } catch (error) {
 
@@ -34,12 +35,12 @@ export default function EventFilterBar() {
         fetchCategories()
     }, [])
 
-    const totalCategoryEvents = useMemo(()=>{
-      return  categories.reduce((acc,curr)=>{
-             acc += curr.eventCount
-             return acc
-        },0)
-    },[categories])
+    const totalCategoryEvents = useMemo(() => {
+        return categories.reduce((acc, curr) => {
+            acc += curr.eventCount
+            return acc
+        }, 0)
+    }, [categories])
 
     function handleFilter(format) {
         updateParams({ format })
@@ -48,6 +49,16 @@ export default function EventFilterBar() {
     function handleIsPaid(entry) {
         updateParams({ isPaid: entry })
     }
+
+    function handleSearch(e) {
+        e.preventDefault();
+        setSearchVal(e.target.value);
+
+    }
+
+    useEffect(()=>{
+        updateParams({search : searchVal})
+    },[searchVal])
 
     return (
         <div className="space-y-4">
@@ -58,8 +69,9 @@ export default function EventFilterBar() {
                     <span className="text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs">
                         🔍
                     </span>
-                    <form>
+                    <form onSubmit={handleSearch}>
                         <input
+                            onChange={(e)=> setSearchVal(e.target.value)}
                             type="text"
                             name="search"
                             placeholder="Search by topic, category, artist, city, or venue..."
@@ -134,32 +146,14 @@ export default function EventFilterBar() {
                 </button>
             </div>
 
-            {/* Category Suggestions Banner */}
-            <div className="bg-orange-50/80 border border-orange-200/80 rounded-xl p-2.5 flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2 text-xs text-orange-950 font-medium flex-wrap">
-                    <span className="text-[#E65100] font-bold inline-flex items-center gap-1">
-                        <span>🏷️</span> Category match:
-                    </span>
-                    <span>Looking for events in these categories?</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                    <button
-                        type="button"
-                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-600 hover:text-white border border-orange-200 text-xs font-semibold text-[#E65100] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                        <span>Technology & AI</span>
-                        <span className="text-[10px] opacity-75 font-mono">(14 events)</span>
-                        <span>→</span>
-                    </button>
-                </div>
-            </div>
+
 
             {/* Categories horizontal pill bar */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
                 {/* All Disciplines Pill */}
                 <button
                     type="button"
-                    onClick={()=> updateParams({"category" : ""})}
+                    onClick={() => updateParams({ "category": "" })}
                     className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
                 >
                     <span>All Category</span>
@@ -168,24 +162,24 @@ export default function EventFilterBar() {
                     </span>
                 </button>
 
-                { isLoading ? [...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="h-8 w-24 rounded-full bg-stone-200 animate-pulse shrink-0"
-              />
-            )) :
-                    categories.map((cat)=>{
+                {isLoading ? [...Array(5)].map((_, i) => (
+                    <div
+                        key={i}
+                        className="h-8 w-24 rounded-full bg-stone-200 animate-pulse shrink-0"
+                    />
+                )) :
+                    categories.map((cat) => {
                         return <button
-                        onClick={()=> updateParams({"category" : cat.name})}
-                        key={cat.id|| cat._id}
-                    type="button"
-                    className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-                >
-                    <span>{cat.name}</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-                        {cat.eventCount}
-                    </span>
-                </button>
+                            onClick={() => updateParams({ "category": cat.name })}
+                            key={cat.id || cat._id}
+                            type="button"
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+                        >
+                            <span>{cat.name}</span>
+                            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
+                                {cat.eventCount}
+                            </span>
+                        </button>
                     })
                 }
             </div>

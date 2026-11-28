@@ -9,7 +9,6 @@ const api = axios.create({
 api.interceptors.request.use((request)=>{
     return request
 } , (error)=>{
-    console.log(error);
 })
 
 

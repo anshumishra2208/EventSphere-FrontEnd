@@ -29,7 +29,8 @@ export function useEventFilters() {
         return {
             format: searchParams.get("format") || "",
             isPaid: isPaid === "true" ? true : isPaid === "false" ? false : "",
-            category : searchParams.get("category")
+            category : searchParams.get("category"),
+            search : searchParams.get("search") || ""
         }
     },[searchParams])
 
@@ -46,6 +47,9 @@ export function useEventFilters() {
         }
         if(filters.category){
             params.set("category" , filters.category)
+        }
+        if(filters.search){
+            params.set("search" , filters.search)
         }
         return params.toString()
     }
