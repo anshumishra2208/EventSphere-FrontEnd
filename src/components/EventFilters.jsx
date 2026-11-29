@@ -2,7 +2,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
-import { ChevronDown, MapPin, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -93,9 +93,9 @@ export default function EventFilterBar() {
             <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
                 {/* Search Input */}
                 <div className="relative flex-1">
-                    <span className="text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs">
-                        🔍
-                    </span>
+                    
+                        <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"/>
+                    
                     <form onSubmit={handleSearch}>
                         <input
                             value={searchVal}
@@ -127,7 +127,7 @@ export default function EventFilterBar() {
                 </div>
 
                 {/* City Filter */}
-                <div className="relative min-w-[150px]">
+                <div className="relative min-w-37.5">
 
                     <MapPin className="text-stone-400 w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
 
