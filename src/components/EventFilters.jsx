@@ -1,6 +1,8 @@
+import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
+import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router"
@@ -15,9 +17,10 @@ export default function EventFilterBar() {
 
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
-    console.log(searchVal);
 
     const { updateParams, filters } = useEventFilters()
+    const debouncedValue = useDebounce(searchVal, 350);
+    const isDebouncing = searchVal.trim() !== debouncedValue;
 
     useEffect(() => {
         async function fetchCategories() {
@@ -53,12 +56,17 @@ export default function EventFilterBar() {
     function handleSearch(e) {
         e.preventDefault();
         setSearchVal(e.target.value);
-
     }
 
-    useEffect(()=>{
-        updateParams({search : searchVal})
-    },[searchVal])
+    function clearSearch(){
+    setSearchVal("");
+    updateParams({search : ""})
+  }
+
+
+    useEffect(() => {
+        updateParams({ search: debouncedValue })
+    }, [debouncedValue])
 
     return (
         <div className="space-y-4">
@@ -71,13 +79,32 @@ export default function EventFilterBar() {
                     </span>
                     <form onSubmit={handleSearch}>
                         <input
-                            onChange={(e)=> setSearchVal(e.target.value)}
+                            value={searchVal}
+                            onChange={(e) => setSearchVal(e.target.value)}
                             type="text"
                             name="search"
                             placeholder="Search by topic, category, artist, city, or venue..."
                             className="w-full pl-9 pr-9 py-2 text-sm rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:bg-white focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#111] placeholder-stone-400 outline-none transition-all"
                         />
                     </form>
+
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                        {isDebouncing && (
+                            <span className="w-3.5 h-3.5 border-2 border-stone-300 border-t-[#E65100] rounded-full animate-spin" />
+                        )}
+
+                        {searchVal && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label="Clear search"
+                className="text-stone-400 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+                    </div>
+
                 </div>
 
                 {/* City Filter */}
