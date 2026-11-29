@@ -134,8 +134,8 @@ export default function ExplorePage() {
           (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {
-                event.map((e) => {
-                  return <EventCard key={e.id || e._id} event={e} />
+                event.map((e,i) => {
+                  return <EventCard key={i} event={e} />
                 })
               }
 

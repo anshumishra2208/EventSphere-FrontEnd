@@ -82,6 +82,11 @@ export default function EventFilterBar() {
         updateParams({ "city": city === "All" ? "" : city })
     }
 
+    function handleSorting(e) {
+        const [sort, order] = (e.target.value.split("_"));
+        updateParams({ sort, order });
+    }
+
 
     useEffect(() => {
         updateParams({ search: debouncedValue })
@@ -93,9 +98,9 @@ export default function EventFilterBar() {
             <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
                 {/* Search Input */}
                 <div className="relative flex-1">
-                    
-                        <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"/>
-                    
+
+                    <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" />
+
                     <form onSubmit={handleSearch}>
                         <input
                             value={searchVal}
@@ -145,7 +150,7 @@ export default function EventFilterBar() {
                         }
 
                         {
-                          filters.city &&  !CITIES.includes(filters.city) && (
+                            filters.city && !CITIES.includes(filters.city) && (
                                 <option value={filters.city}>{filters.city}</option>)
                         }
 
@@ -169,8 +174,9 @@ export default function EventFilterBar() {
                 </div>
 
                 {/* Sorting Dropdown */}
-                <div className="relative min-w-[140px]">
+                <div className="relative min-w-35">
                     <select
+                        onChange={handleSorting}
                         name="sort"
                         className="w-full px-3 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
                     >

@@ -31,7 +31,9 @@ export function useEventFilters() {
             isPaid: isPaid === "true" ? true : isPaid === "false" ? false : "",
             category : searchParams.get("category"),
             search : searchParams.get("search") || "",
-            city : searchParams.get("city") || ""
+            city : searchParams.get("city") || "",
+            sort : searchParams.get("sort") || "startDate",
+            order : searchParams.get("order") || "asc"
         }
     },[searchParams])
 
@@ -54,6 +56,12 @@ export function useEventFilters() {
         }
         if(filters.city){
             params.set("city" , filters.city);
+        }
+        if(filters.sort){
+            params.set("sort" , filters.sort)
+        }
+        if(filters.order){
+            params.set("order" , filters.order)
         }
         return params.toString()
     }
