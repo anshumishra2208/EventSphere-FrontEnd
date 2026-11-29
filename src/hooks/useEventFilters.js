@@ -30,7 +30,8 @@ export function useEventFilters() {
             format: searchParams.get("format") || "",
             isPaid: isPaid === "true" ? true : isPaid === "false" ? false : "",
             category : searchParams.get("category"),
-            search : searchParams.get("search") || ""
+            search : searchParams.get("search") || "",
+            city : searchParams.get("city") || ""
         }
     },[searchParams])
 
@@ -50,6 +51,9 @@ export function useEventFilters() {
         }
         if(filters.search){
             params.set("search" , filters.search)
+        }
+        if(filters.city){
+            params.set("city" , filters.city);
         }
         return params.toString()
     }

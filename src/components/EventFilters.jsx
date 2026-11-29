@@ -2,10 +2,25 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
-import { X } from "lucide-react";
+import { ChevronDown, MapPin, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router"
+import { useSearchParams } from "react-router";
+
+const CITIES = [
+    "All",
+    "Bengaluru",
+    "Mumbai",
+    "Delhi NCR",
+    "Pune",
+    "Hyderabad",
+    "Jaipur",
+    "Goa",
+    "Kolkata",
+    "Ahmedabad",
+    "Chennai",
+    "Chandigarh",
+];
 
 export default function EventFilterBar() {
 
@@ -58,10 +73,14 @@ export default function EventFilterBar() {
         setSearchVal(e.target.value);
     }
 
-    function clearSearch(){
-    setSearchVal("");
-    updateParams({search : ""})
-  }
+    function clearSearch() {
+        setSearchVal("");
+        updateParams({ search: "" })
+    }
+
+    function handleCity(city) {
+        updateParams({ "city": city === "All" ? "" : city })
+    }
 
 
     useEffect(() => {
@@ -94,44 +113,47 @@ export default function EventFilterBar() {
                         )}
 
                         {searchVal && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                aria-label="Clear search"
-                className="text-stone-400 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+                            <button
+                                type="button"
+                                onClick={clearSearch}
+                                aria-label="Clear search"
+                                className="text-stone-400 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
 
                 </div>
 
                 {/* City Filter */}
                 <div className="relative min-w-[150px]">
-                    <span className="text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-                        📍
-                    </span>
+
+                    <MapPin className="text-stone-400 w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+
                     <select
+                        value={filters.city}
+                        onChange={(e) => handleCity(e.target.value)}
                         name="city"
                         className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
                     >
-                        <option value="All">All Locations</option>
-                        <option value="Bengaluru">Bengaluru</option>
-                        <option value="Mumbai">Mumbai</option>
-                        <option value="Delhi NCR">Delhi NCR</option>
-                        <option value="Pune">Pune</option>
-                        <option value="Hyderabad">Hyderabad</option>
-                        <option value="Jaipur">Jaipur</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Kolkata">Kolkata</option>
-                        <option value="Ahmedabad">Ahmedabad</option>
-                        <option value="Chennai">Chennai</option>
-                        <option value="Chandigarh">Chandigarh</option>
+
+                        {
+                            CITIES.map((city, i) => {
+                                return <option key={i} value={city}>{city === "All" ? "All Locations" : city}</option>
+                            })
+                        }
+
+                        {
+                          filters.city &&  !CITIES.includes(filters.city) && (
+                                <option value={filters.city}>{filters.city}</option>)
+                        }
+
+
                     </select>
-                    <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-                        ▼
-                    </span>
+
+                    <ChevronDown className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+
                 </div>
 
                 {/* Date Filter */}
