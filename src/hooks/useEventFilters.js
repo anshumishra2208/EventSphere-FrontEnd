@@ -29,47 +29,58 @@ export function useEventFilters() {
         return {
             format: searchParams.get("format") || "",
             isPaid: isPaid === "true" ? true : isPaid === "false" ? false : "",
-            category : searchParams.get("category"),
-            search : searchParams.get("search") || "",
-            city : searchParams.get("city") || "",
-            sort : searchParams.get("sort") || "startDate",
-            order : searchParams.get("order") || "asc"
+            category: searchParams.get("category") || "",
+            search: searchParams.get("search") || "",
+            city: searchParams.get("city") || "",
+            sort: searchParams.get("sort") || "startDate",
+            order: searchParams.get("order") || "asc"
         }
-    },[searchParams])
+    }, [searchParams])
 
 
-    
-    function apiQueryString(){
-        
+
+    function apiQueryString() {
+
         const params = new URLSearchParams();
-        if(filters.format){
-            params.set("format",filters.format)
+        if (filters.format) {
+            params.set("format", filters.format)
         }
-        if(filters.isPaid!== undefined && filters.isPaid!== null && filters.isPaid!== ""){
-            params.set("isPaid" , String(filters.isPaid))
+        if (filters.isPaid !== undefined && filters.isPaid !== null && filters.isPaid !== "") {
+            params.set("isPaid", String(filters.isPaid))
         }
-        if(filters.category){
-            params.set("category" , filters.category)
+        if (filters.category) {
+            params.set("category", filters.category)
         }
-        if(filters.search){
-            params.set("search" , filters.search)
+        if (filters.search) {
+            params.set("search", filters.search)
         }
-        if(filters.city){
-            params.set("city" , filters.city);
+        if (filters.city) {
+            params.set("city", filters.city);
         }
-        if(filters.sort){
-            params.set("sort" , filters.sort)
+        if (filters.sort) {
+            params.set("sort", filters.sort)
         }
-        if(filters.order){
-            params.set("order" , filters.order)
+        if (filters.order) {
+            params.set("order", filters.order)
         }
         return params.toString()
+    }
+
+    const hasActiveFilters = Boolean(
+        filters.format || filters.category || filters.isPaid !== "" || filters.search || filters.city ||
+        filters.sort !== "startDate" || filters.order !== "asc"
+    )
+
+    function handleReset(){
+        setSearchParams(new URLSearchParams)
     }
 
     return {
         updateParams,
         filters,
         apiQueryString,
-        searchParams
+        searchParams,
+        hasActiveFilters,
+        handleReset
     }
 }

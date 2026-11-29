@@ -2,7 +2,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
-import { ChevronDown, MapPin, Search, X } from "lucide-react";
+import { ChevronDown, MapPin, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -33,7 +33,7 @@ export default function EventFilterBar() {
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
 
-    const { updateParams, filters } = useEventFilters()
+    const { updateParams, filters, hasActiveFilters, handleReset } = useEventFilters()
     const debouncedValue = useDebounce(searchVal, 350);
     const isDebouncing = searchVal.trim() !== debouncedValue;
 
@@ -86,6 +86,8 @@ export default function EventFilterBar() {
         const [sort, order] = (e.target.value.split("_"));
         updateParams({ sort, order });
     }
+
+
 
 
     useEffect(() => {
@@ -176,6 +178,7 @@ export default function EventFilterBar() {
                 {/* Sorting Dropdown */}
                 <div className="relative min-w-35">
                     <select
+                    value={`${filters.sort}_${filters.order}`}
                         onChange={handleSorting}
                         name="sort"
                         className="w-full px-3 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
@@ -186,19 +189,19 @@ export default function EventFilterBar() {
                         <option value="price_desc">Price: High to Low</option>
                         <option value="title_asc">Title: A – Z</option>
                     </select>
-                    <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-                        ▼
-                    </span>
+
+                    <ChevronDown className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
                 </div>
 
                 {/* Reset Filters CTA */}
-                <button
+                {hasActiveFilters && <button
+                    onClick={handleReset}
                     type="button"
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
                 >
-                    <span>🔄</span>
+                    <span><RotateCcw className="w-4 h-4 " /></span>
                     <span>Reset</span>
-                </button>
+                </button>}
             </div>
 
 
