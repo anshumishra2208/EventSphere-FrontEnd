@@ -98,9 +98,19 @@ export default function EventFilterBar() {
 
     function handleRange(_, triggerDate) {
 
+        if (!triggerDate) {
+            setRange({ from: undefined, to: undefined });
+            updateParams({ startDate: null, endDate: null });
+            return
+        }
+
         let clickedTime = new Date(triggerDate).getTime();
-        let fromTime = new Date(range.from).getTime();
-        let toTime = new Date(range.to).getTime();
+        let fromTime = range.from
+            ? new Date(range.from).getTime()
+            : undefined;
+        let toTime = range.to
+            ? new Date(range.to).getTime()
+            : undefined;
         let hasActiveRange = Boolean(fromTime && toTime && fromTime !== toTime)
         let nextRange;
 
@@ -113,7 +123,6 @@ export default function EventFilterBar() {
         setRange(nextRange)
 
         updateParams({ startDate: format(nextRange.from, "yyyy-MM-dd"), endDate: format(nextRange.to, "yyyy-MM-dd") })
-console.log(hasActiveRange);
     }
 
 
