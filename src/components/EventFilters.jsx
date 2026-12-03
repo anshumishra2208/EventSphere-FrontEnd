@@ -2,6 +2,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
+import { format, parseISO } from "date-fns";
 import { Calendar, ChevronDown, MapPin, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
@@ -24,6 +25,7 @@ const CITIES = [
 ];
 
 export default function EventFilterBar() {
+    const { updateParams, filters, hasActiveFilters, handleReset } = useEventFilters()
 
     const dispatch = useDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -32,12 +34,15 @@ export default function EventFilterBar() {
     const [searchVal, setSearchVal] = useState("");
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const [calendarTab, setIsCalendarTab] = useState("dates");
-    const [range, setRange] = useState({ from: undefined, to: undefined });
+    const [range, setRange] = useState({
+        from: filters.startDate ? parseISO(filters.startDate) : null,
+        to: filters.endDate ? parseISO(filters.endDate) : undefined
+    }
+    );
 
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
 
-    const { updateParams, filters, hasActiveFilters, handleReset } = useEventFilters()
     const debouncedValue = useDebounce(searchVal, 350);
     const isDebouncing = searchVal.trim() !== debouncedValue;
 
@@ -91,9 +96,27 @@ export default function EventFilterBar() {
         updateParams({ sort, order });
     }
 
-    function handleRange(range, triggerDate) {
-        setRange(range)
+    function handleRange(_, triggerDate) {
+
+        let clickedTime = new Date(triggerDate).getTime();
+        let fromTime = new Date(range.from).getTime();
+        let toTime = new Date(range.to).getTime();
+        let hasActiveRange = Boolean(fromTime && toTime && fromTime !== toTime)
+        let nextRange;
+
+        if (!hasActiveRange && clickedTime > fromTime) {
+            nextRange = { from: range.from, to: triggerDate }
+        }
+        else {
+            nextRange = { from: triggerDate, to: triggerDate }
+        }
+        setRange(nextRange)
+
+        updateParams({ startDate: format(nextRange.from, "yyyy-MM-dd"), endDate: format(nextRange.to, "yyyy-MM-dd") })
+console.log(hasActiveRange);
     }
+
+
 
 
     useEffect(() => {
@@ -194,8 +217,8 @@ export default function EventFilterBar() {
                                     type="button"
                                     onClick={() => setIsCalendarTab("dates")}
                                     className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${calendarTab === "dates"
-                                            ? "bg-white text-stone-900 shadow-sm"
-                                            : "text-stone-600 hover:text-stone-900"
+                                        ? "bg-white text-stone-900 shadow-sm"
+                                        : "text-stone-600 hover:text-stone-900"
                                         }`}
                                 >
                                     Dates
