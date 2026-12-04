@@ -4,7 +4,7 @@ import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
 import { addDays, addMonths, endOfMonth, format, isSaturday, nextSaturday, parseISO, startOfMonth } from "date-fns";
 import { Calendar, ChevronDown, MapPin, RotateCcw, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -39,6 +39,7 @@ export default function EventFilterBar() {
         to: filters.endDate ? parseISO(filters.endDate) : undefined
     }
     );
+    const datePickerRef = useRef(null);
 
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
@@ -143,15 +144,15 @@ export default function EventFilterBar() {
             const sat = isSaturday(today) ? today : nextSaturday(today)
             nextRange = { from: sat, to: addDays(sat, 1) }
         }
-        if(id==="week"){
-            nextRange = {from : today , to : addDays(today,7)}
+        if (id === "week") {
+            nextRange = { from: today, to: addDays(today, 7) }
         }
-        if(id==="month"){
-            nextRange = {from : today , to : endOfMonth(today)}
+        if (id === "month") {
+            nextRange = { from: today, to: endOfMonth(today) }
         }
-        if(id==="nextMonth"){
-            const next = addMonths(today , 1)
-            nextRange = {from : startOfMonth(next), to : endOfMonth(next)}
+        if (id === "nextMonth") {
+            const next = addMonths(today, 1)
+            nextRange = { from: startOfMonth(next), to: endOfMonth(next) }
         }
 
         setRange(nextRange);
@@ -159,17 +160,29 @@ export default function EventFilterBar() {
         setIsDatePickerOpen(false)
     }
 
-    function dateLabel(){
-        if(!range.from){
+    function dateLabel() {
+        if (!range.from) {
             return "Filter by Date";
         }
-        if(new Date(range.from).getTime()===new Date(range.to).getTime()){
+        if (new Date(range.from).getTime() === new Date(range.to).getTime()) {
             return format(range.from, "MMM dd, yyyy");
         }
         return `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`
     }
 
+    // useEffect(() => {
 
+    //     if (!isDatePickerOpen) {
+    //         return
+    //     }
+    //     function closeDatePicker(e) {
+            
+    //     }
+        
+    //     document.addEventListener("click", closeDatePicker)
+
+    //     return () => document.removeEventListener("click", closeDatePicker)
+    // }, [isDatePickerOpen])
 
     useEffect(() => {
         updateParams({ search: debouncedValue })
@@ -245,23 +258,25 @@ export default function EventFilterBar() {
                 </div>
 
                 {/* Date Filter */}
-                <div className="relative min-w-35">
+                <div className="relative min-w-35" ref={datePickerRef}>
+
                     <button
                         onClick={() => {
                             return setIsDatePickerOpen((prev) => !prev)
                         }}
                         type="button"
 
-                        className=" w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+                        className={`w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none ${range?.from
+                            ? "bg-orange-50 border-orange-200 text-[#C2410C]"
+                            : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+                            }`}
                     >
                         <Calendar className="text-stone-400 w-4 h-4 absolute  left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
                         <span className="pl-8 pr-7">{dateLabel()}</span>
                         <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
                     </button>
-                </div>
 
-                {
-                    isDatePickerOpen && (<div className="fixed inset-x-3 top-20 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 z-50 bg-white rounded-3xl shadow-2xl border border-[#EBE8DF] p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[88vh] overflow-y-auto sm:max-h-none sm:overflow-visible w-auto sm:w-167.5 max-w-[calc(100vw-1.5rem)] sm:max-w-167.5">
+                    {isDatePickerOpen && (<div className="fixed inset-x-3 top-20 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 z-50 bg-white rounded-3xl shadow-2xl border border-[#EBE8DF] p-4 sm:p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[88vh] overflow-y-auto sm:max-h-none sm:overflow-visible w-auto sm:w-167.5 max-w-[calc(100vw-1.5rem)] sm:max-w-167.5">
                         {/* Top Segmented Control (Dates vs Flexible) */}
                         <div className="flex justify-center mb-4 sm:mb-5">
                             <div className="inline-flex p-1 bg-[#EBEAE5] rounded-full">
@@ -367,7 +382,10 @@ export default function EventFilterBar() {
                             </div>
                         </div>
                     </div>)
-                }
+                    }
+                </div>
+
+
 
                 {/* Sorting Dropdown */}
                 <div className="relative min-w-35">
