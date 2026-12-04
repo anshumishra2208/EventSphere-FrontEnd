@@ -40,6 +40,7 @@ export default function EventFilterBar() {
     }
     );
     const datePickerRef = useRef(null);
+    const [isMobileScreen, setIsMobileScreen] = useState(false)
 
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
@@ -170,19 +171,31 @@ export default function EventFilterBar() {
         return `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`
     }
 
-    // useEffect(() => {
+    useEffect(() => {
 
-    //     if (!isDatePickerOpen) {
-    //         return
-    //     }
-    //     function closeDatePicker(e) {
-            
-    //     }
-        
-    //     document.addEventListener("click", closeDatePicker)
+        if (!isDatePickerOpen) {
+            return
+        }
+        function closeDatePicker(e) {
+            if (datePickerRef && !datePickerRef.current.contains(e.target)) {
+                setIsDatePickerOpen(false)
+            }
+        }
 
-    //     return () => document.removeEventListener("click", closeDatePicker)
-    // }, [isDatePickerOpen])
+        document.addEventListener("click", closeDatePicker)
+
+        return () => document.removeEventListener("click", closeDatePicker)
+
+    }, [isDatePickerOpen])
+
+    useEffect(() => {
+        function setScreenSize() {
+            setIsMobileScreen(window.innerWidth < 640)
+        }
+        setScreenSize()
+        window.addEventListener("resize", setScreenSize)
+        return () => window.removeEventListener("resize", setScreenSize)
+    }, [])
 
     useEffect(() => {
         updateParams({ search: debouncedValue })
@@ -310,7 +323,7 @@ export default function EventFilterBar() {
                                     <DayPicker
                                         mode="range"
                                         pagedNavigation
-                                        numberOfMonths={2}
+                                        numberOfMonths={isMobileScreen ? 1 : 2}
                                         navLayout="around"
                                         disabled={{ before: new Date() }}
                                         className="airbnb-day-picker"
