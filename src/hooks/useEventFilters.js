@@ -76,10 +76,11 @@ export function useEventFilters() {
 
     const hasActiveFilters = Boolean(
         filters.format || filters.category || filters.isPaid !== "" || filters.search || filters.city ||
-        filters.sort !== "startDate" || filters.order !== "asc"
+        filters.sort !== "startDate" || filters.order !== "asc" || filters.startDate || filters.endDate
     )
 
     function handleReset(){
+        
         setSearchParams(new URLSearchParams)
     }
 

@@ -159,7 +159,15 @@ export default function EventFilterBar() {
         setIsDatePickerOpen(false)
     }
 
-    
+    function dateLabel(){
+        if(!range.from){
+            return "Filter by Date";
+        }
+        if(new Date(range.from).getTime()===new Date(range.to).getTime()){
+            return format(range.from, "MMM dd, yyyy");
+        }
+        return `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`
+    }
 
 
 
@@ -247,7 +255,7 @@ export default function EventFilterBar() {
                         className=" w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
                     >
                         <Calendar className="text-stone-400 w-4 h-4 absolute  left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
-                        <span className="pl-8 pr-7">Filter by Date</span>
+                        <span className="pl-8 pr-7">{dateLabel()}</span>
                         <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
                     </button>
                 </div>
