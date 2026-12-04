@@ -2,7 +2,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
 import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
-import { format, parseISO } from "date-fns";
+import { addDays, addMonths, endOfMonth, format, isSaturday, nextSaturday, parseISO, startOfMonth } from "date-fns";
 import { Calendar, ChevronDown, MapPin, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
@@ -125,6 +125,41 @@ export default function EventFilterBar() {
         updateParams({ startDate: format(nextRange.from, "yyyy-MM-dd"), endDate: format(nextRange.to, "yyyy-MM-dd") })
     }
 
+    function clearDate() {
+        setRange({ from: undefined, to: undefined });
+        updateParams({ startDate: null, endDate: null })
+    }
+
+    function handleFlexibleButton(id) {
+        const today = new Date;
+        let nextRange;
+        if (!id) {
+            return
+        }
+        if (id === "today") {
+            nextRange = { from: today, to: today }
+        }
+        if (id === "weekend") {
+            const sat = isSaturday(today) ? today : nextSaturday(today)
+            nextRange = { from: sat, to: addDays(sat, 1) }
+        }
+        if(id==="week"){
+            nextRange = {from : today , to : addDays(today,7)}
+        }
+        if(id==="month"){
+            nextRange = {from : today , to : endOfMonth(today)}
+        }
+        if(id==="nextMonth"){
+            const next = addMonths(today , 1)
+            nextRange = {from : startOfMonth(next), to : endOfMonth(next)}
+        }
+
+        setRange(nextRange);
+        updateParams({ startDate: format(nextRange.from, "yyyy-MM-dd"), endDate: format(nextRange.to, "yyyy-MM-dd") })
+        setIsDatePickerOpen(false)
+    }
+
+    
 
 
 
@@ -282,6 +317,7 @@ export default function EventFilterBar() {
                                         <button
                                             key={p.id}
                                             type="button"
+                                            onClick={() => handleFlexibleButton(p.id)}
                                             className="p-3.5 rounded-2xl border border-[#E0DCCF] hover:border-stone-900 bg-[#FAF9F5] hover:bg-white text-left transition-all cursor-pointer group shadow-2xs hover:shadow-xs"
                                         >
                                             <div className="text-xs font-bold text-stone-800 group-hover:text-black">
@@ -299,17 +335,22 @@ export default function EventFilterBar() {
                         {/* Popover Footer */}
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 sm:pt-4 mt-3 border-t border-[#F2EFE8]">
                             <div className="text-xs text-stone-600 font-medium">
-                                1. Click on a start date
+
+                                {!range.from ? "Click on a start date" : new Date(range.from).getTime() === new Date(range.to).getTime() ? `Selected : ${format(range.from, "MMM dd, yyyy")}` :
+                                    `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`
+                                }
                             </div>
                             <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
 
                                 <button
+                                    onClick={clearDate}
                                     type="button"
                                     className="text-xs text-stone-600 hover:text-stone-900 font-semibold cursor-pointer underline underline-offset-4"
                                 >
                                     Clear dates
                                 </button>
                                 <button
+                                    onClick={() => setIsDatePickerOpen(false)}
                                     type="button"
                                     className="px-6 py-2 bg-[#222222] hover:bg-black text-white text-xs font-semibold rounded-full cursor-pointer transition-all shadow-sm active:scale-95 ml-auto sm:ml-0"
                                 >
