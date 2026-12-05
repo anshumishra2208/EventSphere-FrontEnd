@@ -4,7 +4,7 @@ import Skeleton from '@/components/Skeleton';
 import { useEventFilters } from '@/hooks/useEventFilters';
 import api from '@/lib/axios';
 import { setFormat, setIsPaid } from '@/store/slices/filterSlice';
-import { MapPin, Tag, X } from 'lucide-react';
+import { Calendar, MapPin, Search, Tag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Link } from 'react-router';
@@ -126,7 +126,23 @@ export default function ExplorePage() {
           </span>
           }
 
-          
+          {
+            filters.startDate && <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Dates: {filters.startDate}
+              {
+                filters.startDate!==filters.endDate ? ` to ${filters.endDate}` : ""
+              }
+            </span>
+            <button
+              type="button"
+              className="hover:text-rose-700 ml-0.5 cursor-pointer"
+              aria-label="Remove category filter"
+            >
+              <X className="w-3.5 h-3.5" onClick={()=> updateParams({startDate : "" , endDate : ""})}/>
+            </button>
+          </span>
+          }
         </div>
       </div>
 
@@ -139,8 +155,7 @@ export default function ExplorePage() {
               <Skeleton key={i} />
             ))}
           </div>
-        ) :
-          (
+        ) : event.length ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {
                 event.map((e, i) => {
@@ -148,7 +163,24 @@ export default function ExplorePage() {
                 })
               }
 
-            </div>)
+            </div>
+            ) : (
+          <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+            <div className="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto text-stone-400">
+              <Search className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-bold text-base text-stone-900">
+                No events matched your criteria
+              </h3>
+              <p className="text-xs text-stone-500">
+                Try adjusting your search terms, changing the city filter, or
+                broadening the date range.
+              </p>
+            </div>
+          </div>
+        )
+          
         }
 
         {/* Bottom indicator */}

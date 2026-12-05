@@ -9,14 +9,22 @@ import {
   User,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link , useNavigate} from "react-router";
 import { Button } from "./ui/button";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
 function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate()
   const favorites = useSelector((state)=> state.favouriteSection.items)
+
+  function handleForm(e){
+    e.preventDefault()
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`)
+    setSearchQuery("")
+  }
   
   return (
     <div className="sticky top-0 z-4 w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]">
@@ -76,9 +84,11 @@ function Navbar() {
         </div>
 
         <div className="hidden lg:flex items-center gap-3 flex-1 max-w-sm mx-6 relative">
-          <form action="" className="w-full relative">
+          <form action="" className="w-full relative" onSubmit={handleForm}>
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+            value={searchQuery}
+            onChange={(e)=>setSearchQuery(e.target.value)}
               type="text"
               placeholder="Search categories, events, venues..."
               className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white border border-[#DDD9CE] focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#222] placeholder-stone-400 outline-none transition-all shadow-xs"

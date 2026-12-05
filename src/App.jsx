@@ -9,6 +9,8 @@ import EventDetailsPage from "./pages/EventDetails"
 import { Toaster } from "sonner"
 import FavoritesPage from "./pages/FavouritesPage"
 import ExplorePage from "./pages/ExplorePage"
+import DashboardPage from "./pages/DashboardPage"
+import ProfilePage from "./pages/ProfilePage"
 
 export function GetOnTop() {
   const { pathname } = useLocation()
@@ -29,6 +31,8 @@ function App() {
         <Route path="/events/:slug" element={<EventDetailsPage />} />
         <Route path="/favorites" element={<FavoritesPage/>}/>
         <Route path="/explore" element={<ExplorePage/>}/>
+        <Route path="/profile" element={<ProfilePage/>}/>
+        <Route path="/dashboard" element={<DashboardPage/>}/>
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Toaster

@@ -45,8 +45,8 @@ export default function EventFilterBar() {
     const activeFormat = searchParams.get("format") || ""
     const activeCategory = searchParams.get("category") || ""
 
-    const debouncedValue = useDebounce(searchVal, 350);
-    const isDebouncing = searchVal.trim() !== debouncedValue;
+    const debouncedValue = useDebounce(searchVal || "", 350);
+    const isDebouncing = (searchVal || "").trim() !== (debouncedValue || "");
 
     useEffect(() => {
         async function fetchCategories() {
@@ -63,6 +63,14 @@ export default function EventFilterBar() {
 
         fetchCategories()
     }, [])
+
+    useEffect(() => {
+        setRange({
+            from: filters.startDate ? parseISO(filters.startDate) : null,
+            to: filters.endDate ? parseISO(filters.endDate) : undefined
+        })
+
+    }, [filters])
 
     const totalCategoryEvents = useMemo(() => {
         return categories.reduce((acc, curr) => {
@@ -212,7 +220,7 @@ export default function EventFilterBar() {
 
                     <form onSubmit={handleSearch}>
                         <input
-                            value={searchVal}
+                            value={searchVal || ""}
                             onChange={(e) => setSearchVal(e.target.value)}
                             type="text"
                             name="search"
@@ -437,7 +445,10 @@ export default function EventFilterBar() {
                 <button
                     type="button"
                     onClick={() => updateParams({ "category": "" })}
-                    className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${!activeCategory
+                            ? "bg-[#1a1a1a] text-white shadow-sm"
+                            : "bg-white text-stone-600 border border-[#E2DFD4]"
+                        }`}
                 >
                     <span>All Category</span>
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white">
@@ -456,7 +467,10 @@ export default function EventFilterBar() {
                             onClick={() => updateParams({ "category": cat.name })}
                             key={cat.id || cat._id}
                             type="button"
-                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${activeCategory === cat.name
+                                ? "bg-stone-800 text-white border-stone-800"
+                                : "bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+                                }`}
                         >
                             <span>{cat.name}</span>
                             <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
