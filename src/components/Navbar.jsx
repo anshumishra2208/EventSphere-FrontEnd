@@ -22,8 +22,11 @@ function Navbar() {
 
   function handleForm(e){
     e.preventDefault()
-    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`)
-    setSearchQuery("")
+    const query = searchQuery.trim()
+    if(!query){
+      return
+    }
+    navigate(`/explore?search=${encodeURIComponent(query)}`)
   }
   
   return (

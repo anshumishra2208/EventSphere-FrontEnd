@@ -89,7 +89,7 @@ export default function EventFilterBar() {
 
     function handleSearch(e) {
         e.preventDefault();
-        setSearchVal(e.target.value);
+        // setSearchVal(e.target.value);
     }
 
     function clearSearch() {
