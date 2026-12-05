@@ -4,6 +4,7 @@ import Skeleton from '@/components/Skeleton';
 import { useEventFilters } from '@/hooks/useEventFilters';
 import api from '@/lib/axios';
 import { setFormat, setIsPaid } from '@/store/slices/filterSlice';
+import { MapPin, Tag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Link } from 'react-router';
@@ -15,7 +16,7 @@ export default function ExplorePage() {
   const [pagination, setPagination] = useState({});
   const [isMoreLoading, setIsMoreLoading] = useState(false);
 
-  const {updateParams,filters,apiQueryString,searchParams} = useEventFilters()
+  const { updateParams, filters, apiQueryString, searchParams } = useEventFilters()
 
   const { ref, inView } = useInView({
     threshold: 0
@@ -60,7 +61,7 @@ export default function ExplorePage() {
     fetchEvents(1, false);
   }, [filters])
 
-  
+
 
   useEffect(() => {
 
@@ -95,29 +96,37 @@ export default function ExplorePage() {
             Showing <strong className="text-stone-800">{event.length}</strong> events of {pagination.total}
           </span>
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
-            <span>📍</span>
-            <span>City: Bengaluru</span>
-            <button
-              type="button"
-              className="hover:text-rose-700 ml-0.5 cursor-pointer"
-              aria-label="Remove city filter"
-            >
-              ✕
-            </button>
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
-            <span className="text-[#E65100]">🏷️</span>
-            <span>Category: Technology & AI</span>
+          {
+            filters.city && filters.city !== "All" &&
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>City: {filters.city}</span>
+              <button
+                type="button"
+                className="hover:text-rose-700 ml-0.5 cursor-pointer"
+                aria-label="Remove city filter"
+              >
+                <X className="w-3.5 h-3.5" onClick={()=> updateParams({city : ""})}/>
+              </button>
+            </span>
+          }
+          
+          {
+            filters.category && 
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+            <Tag className="w-3.5 h-3.5" />
+            <span>Category: {filters.category}</span>
             <button
               type="button"
               className="hover:text-rose-700 ml-0.5 cursor-pointer"
               aria-label="Remove category filter"
             >
-              ✕
+              <X className="w-3.5 h-3.5" onClick={()=> updateParams({category : ""})}/>
             </button>
           </span>
+          }
+
+          
         </div>
       </div>
 
@@ -134,7 +143,7 @@ export default function ExplorePage() {
           (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {
-                event.map((e,i) => {
+                event.map((e, i) => {
                   return <EventCard key={i} event={e} />
                 })
               }

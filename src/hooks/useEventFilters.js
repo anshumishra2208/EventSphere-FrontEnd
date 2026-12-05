@@ -34,8 +34,8 @@ export function useEventFilters() {
             city: searchParams.get("city") || "",
             sort: searchParams.get("sort") || "startDate",
             order: searchParams.get("order") || "asc",
-            startDate : searchParams.get("startDate") || null,
-            endDate : searchParams.get("endDate") || null 
+            startDate: searchParams.get("startDate") || null,
+            endDate: searchParams.get("endDate") || null
         }
     }, [searchParams])
 
@@ -56,7 +56,7 @@ export function useEventFilters() {
         if (filters.search) {
             params.set("search", filters.search)
         }
-        if (filters.city) {
+        if (filters.city && filters.city !== "All") {
             params.set("city", filters.city);
         }
         if (filters.sort) {
@@ -65,11 +65,11 @@ export function useEventFilters() {
         if (filters.order) {
             params.set("order", filters.order)
         }
-        if(filters.startDate){
-            params.set("startDate" , filters.startDate)
+        if (filters.startDate) {
+            params.set("startDate", filters.startDate)
         }
-        if(filters.endDate){
-            params.set("endDate" , filters.endDate)
+        if (filters.endDate) {
+            params.set("endDate", filters.endDate)
         }
         return params.toString()
     }
@@ -79,8 +79,8 @@ export function useEventFilters() {
         filters.sort !== "startDate" || filters.order !== "asc" || filters.startDate || filters.endDate
     )
 
-    function handleReset(){
-        
+    function handleReset() {
+
         setSearchParams(new URLSearchParams)
     }
 
