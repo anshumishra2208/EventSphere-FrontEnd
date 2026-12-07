@@ -1,7 +1,63 @@
-import { Sparkle, SparkleIcon, Sparkles } from "lucide-react";
+import api from "@/lib/axios";
+import { format } from "date-fns";
+import { Bookmark, Building, Calendar, Edit3, Mail, MapPin, Phone, Share2, ShieldCheck, Sparkle, SparkleIcon, Sparkles, Star, Ticket } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
+
+
+
 export default function ProfilePage() {
+
+  const [profileData, setProfileData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hostedEvents, setHostedEvents] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    hasMore: false,
+  });
+  const [tab, setTab] = useState("");
+
+  async function fetchProfileData() {
+    setIsLoading(true)
+    try {
+      const { data } = await api.get("/api/dummy/auth/me")
+      setProfileData(data)
+    } catch (error) {
+
+    }
+    setIsLoading(false)
+  }
+
+  async function getHostedEvents() {
+    const { data, pagination } = await api.get("/api/dummy/events");
+    setHostedEvents(data);
+    setPagination(pagination);
+  }
+
+  useEffect(() => {
+    fetchProfileData();
+    getHostedEvents();
+  }, [])
+
+
+  if (isLoading || !profileData) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 animate-pulse">
+        <div className="h-64 bg-stone-200/70 rounded-3xl" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+        </div>
+      </div>
+    );
+
+  }
+
+  const { avatar, bio, city, createdAt, email, name, organization, organizerRating, phone, role, totalOrganizerReviews, _id } = profileData
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 pb-28">
       {/* Profile Hero Header Card */}
@@ -23,8 +79,8 @@ export default function ProfilePage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
               <div className="relative">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-                  alt="Rohit Verma"
+                  src={avatar}
+                  alt={name}
                   className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover border-4 border-white shadow-float bg-[#FAF9F5]"
                 />
                 <span className="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-400/20" />
@@ -33,22 +89,29 @@ export default function ProfilePage() {
               <div className="space-y-1.5 pb-1">
                 <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111] tracking-tight">
-                    Rohit Verma
+                    {name}
                   </h1>
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#EBF3ED] text-[#245436] border border-[#CFE2D4] text-xs px-2.5 py-1 rounded-full font-semibold">
-                    Community Organizer
+                    {
+                      role === "admin" ? (
+                        <>
+                          <ShieldCheck className="w-3.5 h-3.5 mr-2" />
+                          Admin Moderator
+                        </>
+                      ) : "Community Organizer"
+                    }
                   </span>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs text-stone-500 flex-wrap">
                   <span className="flex items-center gap-1 text-stone-700 font-medium">
-                    <span>🏢</span> React India Guild
+                    <span><Building className="w-3.5 h-3.5" /></span> {organization}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span>📍</span> Bengaluru, India
+                    <span><MapPin className="w-3.5 h-3.5" /></span> {city}, India
                   </span>
                   <span className="flex items-center gap-1">
-                    <span>📅</span> Member since Oct 2025
+                    <span>📅</span> Member since {format(new Date(createdAt), "MMM yyyy")}
                   </span>
                 </div>
               </div>
@@ -60,7 +123,7 @@ export default function ProfilePage() {
                 type="button"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 border border-[#DDD9CE] bg-white hover:bg-stone-50 text-stone-700"
               >
-                <span>🔗</span>
+                <span><Share2 className="w-3.5 h-3.5" /></span>
                 <span>Share</span>
               </button>
 
@@ -68,7 +131,7 @@ export default function ProfilePage() {
                 type="button"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
               >
-                <span>✏️</span>
+                <span><Edit3 className="w-3.5 h-3.5" /></span>
                 <span>Edit Profile</span>
               </button>
             </div>
@@ -77,24 +140,22 @@ export default function ProfilePage() {
           {/* Bio Section */}
           <div className="mt-6 pt-6 border-t border-[#F2EFE8] max-w-3xl">
             <p className="text-sm text-stone-700 leading-relaxed font-normal">
-              Cultural patron, tech visionary, and community builder
-              collaborating on forward-thinking gatherings and open-source
-              frontend initiatives across South Asia.
+              {bio}
             </p>
 
             <div className="mt-4 flex items-center gap-6 text-xs text-stone-500 flex-wrap">
               <span className="flex items-center gap-1.5">
-                <span>✉️</span>
-                <span className="font-mono">rohit.verma@gmail.com</span>
+                <span><Mail className="w-3.5 h-3.5" /></span>
+                <span className="font-mono">{email}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span>📞</span>
-                <span>+91 98765 43210</span>
+                <span><Phone className="w-3.5 h-3.5" /></span>
+                <span>{phone}</span>
               </span>
               <span className="flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                <span className="text-amber-500">⭐</span>
-                <span>4.9 Organizer Rating</span>
-                <span className="text-stone-400 font-normal">(12 reviews)</span>
+                <span className="text-amber-500"><Star className="fill-amber-500 text-amber-500 w-3.5 h-3.5" /></span>
+                <span>{organizerRating} Organizer Rating</span>
+                <span className="text-stone-400 font-normal">({totalOrganizerReviews})</span>
               </span>
             </div>
           </div>
@@ -105,10 +166,10 @@ export default function ProfilePage() {
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#E65100] flex items-center justify-center shrink-0 border border-orange-100 text-xl">
-            📅
+            <Calendar />
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-[#111]">3</p>
+            <p className="text-2xl font-extrabold text-[#111]">{pagination.total}</p>
             <p className="text-xs text-stone-500 font-medium">
               Gatherings Hosted
             </p>
@@ -117,7 +178,7 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100 text-xl">
-            🔖
+            <Bookmark />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">3</p>
@@ -129,7 +190,7 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 text-xl">
-            🎟️
+            <Ticket />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">3</p>
@@ -139,7 +200,7 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-100 text-xl">
-            🛡️
+            <ShieldCheck />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">100%</p>
@@ -154,10 +215,11 @@ export default function ProfilePage() {
       <section className="space-y-6">
         <div className="flex items-center gap-2 border-b border-[#EBE8DF] pb-2 overflow-x-auto no-scrollbar">
           <button
+            onClick={() => setTab("hosted")}
             type="button"
-            className="px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 bg-stone-900 text-white shadow-xs"
+            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs ${tab==="" || tab==="hosted"? "bg-stone-900 text-white shadow-xs" :"text-stone-600 hover:text-stone-900 hover:bg-stone-100"}`}
           >
-            <span>📅</span>
+            <span><Calendar className="w-3.5 h-3.5" /></span>
             <span>Hosted Gatherings</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">
               3
@@ -165,10 +227,11 @@ export default function ProfilePage() {
           </button>
 
           <button
+            onClick={() => setTab("bookmark")}
             type="button"
-            className="px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs ${tab==="bookmark" ? "bg-stone-900 text-white shadow-xs" :"text-stone-600 hover:text-stone-900 hover:bg-stone-100"}`}
           >
-            <span>🔖</span>
+            <span><Bookmark className="w-3.5 h-3.5" /></span>
             <span>Saved Collections</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700">
               3
@@ -176,10 +239,11 @@ export default function ProfilePage() {
           </button>
 
           <button
+            onClick={() => setTab("ticket")}
             type="button"
-            className="px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs ${tab==="ticket" ? "bg-stone-900 text-white shadow-xs" :"text-stone-600 hover:text-stone-900 hover:bg-stone-100"}`}
           >
-            <span>🎟️</span>
+            <span><Ticket className="w-3.5 h-3.5" /></span>
             <span>Tickets & Passes</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700">
               3
@@ -187,20 +251,14 @@ export default function ProfilePage() {
           </button>
 
           <button
+            onClick={() => setTab("edit")}
             type="button"
-            className="px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+            className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs ${tab==="edit" ? "bg-stone-900 text-white shadow-xs" :"text-stone-600 hover:text-stone-900 hover:bg-stone-100"}`}
           >
-            <span>✏️</span>
+            <span><Edit3 className="w-3.5 h-3.5" /></span>
             <span>Edit Profile</span>
           </button>
 
-          <button
-            type="button"
-            className="px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 ml-auto text-stone-500 hover:text-[#E65100] hover:bg-orange-50"
-          >
-            <span>👥</span>
-            <span>Switch Persona</span>
-          </button>
         </div>
 
         {/* Tab Content: Hosted Gatherings */}
