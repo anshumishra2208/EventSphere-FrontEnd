@@ -20,6 +20,7 @@ export default function ProfilePage() {
     total: 0,
     hasMore: false,
   });
+  const [registration,setRegistration] = useState([]);
   const [tab, setTab] = useState("hosted");
   const bookmark = useSelector((state)=>state.favouriteSection.items)
 
@@ -40,9 +41,19 @@ export default function ProfilePage() {
     setPagination(pagination);
   }
 
+  async function getRegistration() {
+    try {
+      const {data} = await api.get("/api/dummy/registrations/my");
+      setRegistration(data);
+    } catch (error) {
+      
+    }
+  }
+
   useEffect(() => {
     fetchProfileData();
     getHostedEvents();
+    getRegistration();
   }, [])
 
 
@@ -115,7 +126,7 @@ export default function ProfilePage() {
                     <span><MapPin className="w-3.5 h-3.5" /></span> {city}, India
                   </span>
                   <span className="flex items-center gap-1">
-                    <span>📅</span> Member since {format(new Date(createdAt), "MMM yyyy")}
+                    <span><Calendar className="w-3.5 h-3.5"/></span> Member since {format(new Date(createdAt), "MMM yyyy")}
                   </span>
                 </div>
               </div>
@@ -197,7 +208,7 @@ export default function ProfilePage() {
             <Ticket />
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-[#111]">3</p>
+            <p className="text-2xl font-extrabold text-[#111]">{registration.length}</p>
             <p className="text-xs text-stone-500 font-medium">Digital Passes</p>
           </div>
         </div>
