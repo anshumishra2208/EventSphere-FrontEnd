@@ -1,3 +1,5 @@
+import { Building, FileText, Image, MapPin, Phone, Save, User } from "lucide-react";
+
 export default function EditProfileForm() {
   return (
     <div className="bg-white rounded-3xl border border-[#EBE8DF] p-6 sm:p-10 shadow-subtle max-w-3xl space-y-6">
@@ -17,7 +19,7 @@ export default function EditProfileForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-              <span>👤</span>
+              <span><User className="w-3.5 h-3.5"/></span>
               <span>
                 Full Name <span className="text-rose-500">*</span>
               </span>
@@ -33,7 +35,7 @@ export default function EditProfileForm() {
 
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-              <span>🏢</span>
+              <span><Building className="w-3.5 h-3.5"/></span>
               <span>Organization / Guild</span>
             </label>
             <input
@@ -48,7 +50,7 @@ export default function EditProfileForm() {
 
         <div>
           <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-            <span>📝</span>
+            <span><FileText className="w-3.5 h-3.5"/></span>
             <span>Bio / Manifesto (Max 300 characters)</span>
           </label>
           <textarea
@@ -67,7 +69,7 @@ export default function EditProfileForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-              <span>📍</span>
+              <span><MapPin className="w-3.5 h-3.5"/></span>
               <span>City Hub</span>
             </label>
             <select
@@ -91,7 +93,7 @@ export default function EditProfileForm() {
 
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-              <span>📞</span>
+              <span><Phone className="w-3.5 h-3.5"/></span>
               <span>Phone Number</span>
             </label>
             <input
@@ -106,7 +108,7 @@ export default function EditProfileForm() {
 
         <div>
           <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-            <span>🖼️</span>
+            <span><Image className="w-3.5 h-3.5"/></span>
             <span>Avatar Image URL</span>
           </label>
           <input
@@ -144,7 +146,7 @@ export default function EditProfileForm() {
             type="submit"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3.5 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm cursor-pointer transition-colors"
           >
-            <span>💾</span>
+            <span><Save className="w-3.5 h-3.5"/></span>
             <span>Save Profile Changes</span>
           </button>
         </div>
