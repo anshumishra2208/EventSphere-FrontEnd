@@ -1,4 +1,5 @@
 import EventCard from "@/components/EventCard";
+import TicketPassCard from "@/components/TicketPassCard";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
 import { format } from "date-fns";
@@ -374,6 +375,12 @@ export default function ProfilePage() {
             )}
           </div>
         )}
+
+        {
+          tab === "ticket" && (
+            registration.map((ticket)=> <TicketPassCard key={ticket.id || ticket._id} ticket={ticket}/>)
+          )
+        }
       </section>
     </div>
   );
