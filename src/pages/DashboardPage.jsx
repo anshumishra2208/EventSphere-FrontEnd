@@ -1,6 +1,34 @@
+import api from '@/lib/axios';
+import { formatPrice } from '@/lib/utils';
+import { Calendar, IndianRupee, PlusCircle, ShieldCheck, Ticket, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 export default function DashboardPage() {
+
+  const [stats, setStats] = useState({
+    totalEvents: 0,
+    totalAttendees: 0,
+    estimatedRevenue: 0,
+    pendingSubmissions: 0,
+    hostRating: 0,
+  });
+
+  async function getStats() {
+    try {
+      const { data } = await api.get("/api/dummy/events/my/stats");
+      setStats(data);
+    } catch (error) {
+
+    }
+  }
+
+  useEffect(() => {
+    getStats();
+  }, [])
+
+  const { estimatedRevenue, hostRating, pendingSubmissions, totalAttendees, totalEvents } = stats
+  
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 pb-24">
       {/* Header */}
@@ -25,13 +53,13 @@ export default function DashboardPage() {
             to="/create-event"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
           >
-            <span>➕</span> Host New Event
+            <span><PlusCircle className="w-3.5 h-3.5"/></span> Host New Event
           </Link>
           <Link
             to="/my-registrations"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
           >
-            <span>🎟️</span> My Passes
+            <span><Ticket className="w-3.5 h-3.5"/></span> My Passes
           </Link>
         </div>
       </div>
@@ -41,28 +69,28 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Events Organized</span>
-            <span className="text-stone-500">📅</span>
+            <span className="text-stone-500"><Calendar className="w-4 h-4"/></span>
           </div>
-          <p className="text-2xl font-black text-stone-900">3</p>
+          <p className="text-2xl font-black text-stone-900">{totalEvents}</p>
           <p className="text-[11px] text-stone-500">All summits, masterclasses & meets</p>
         </div>
 
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Total Attendees</span>
-            <span className="text-emerald-600">👥</span>
+            <span className="text-emerald-600"><User className="w-4 h-4"/></span>
           </div>
-          <p className="text-2xl font-black text-stone-900">267</p>
+          <p className="text-2xl font-black text-stone-900">{totalAttendees}</p>
           <p className="text-[11px] text-emerald-600 font-semibold">Verified registrations</p>
         </div>
 
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Gross Booking Value</span>
-            <span className="text-[#E65100]">₹</span>
+            <span className="text-[#E65100]"><IndianRupee className="w-4 h-4"/></span>
           </div>
           <p className="text-2xl font-black text-stone-900">
-            ₹3,78,000
+            {formatPrice(estimatedRevenue)}
           </p>
           <p className="text-[11px] text-stone-500">Across ticketed passes</p>
         </div>
@@ -70,10 +98,10 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Host Rating</span>
-            <span className="text-emerald-600">🛡️</span>
+            <span className="text-emerald-600"><ShieldCheck className="w-4 h-4"/></span>
           </div>
           <p className="text-2xl font-black text-stone-900">
-            4.9 / 5.0
+            {hostRating} / 5.0
           </p>
           <p className="text-[11px] text-stone-500">Verified attendee sentiment</p>
         </div>
