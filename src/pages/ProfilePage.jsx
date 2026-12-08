@@ -3,7 +3,7 @@ import TicketPassCard from "@/components/TicketPassCard";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
 import { format } from "date-fns";
-import { Bookmark, Building, Calendar, Edit3, Mail, MapPin, Phone, Plus, PlusCircle, Share2, ShieldCheck, Sparkle, SparkleIcon, Sparkles, Star, Ticket } from "lucide-react";
+import { Bookmark, Building, Calendar, Compass, Edit3, Mail, MapPin, Phone, Plus, PlusCircle, Share2, ShieldCheck, Sparkle, SparkleIcon, Sparkles, Star, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router";
@@ -376,11 +376,50 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {
-          tab === "ticket" && (
-            registration.map((ticket)=> <TicketPassCard key={ticket.id || ticket._id} ticket={ticket}/>)
-          )
-        }
+        {tab === "ticket" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-stone-900">
+                  Active Passes & Reservations
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Verified digital check-in passes for upcoming gatherings.
+                </p>
+              </div>
+              <Link to="/explore">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Compass className="w-4 h-4" />
+                  <span>Browse More Events</span>
+                </Button>
+              </Link>
+            </div>
+
+            {registration.length > 0 ? (
+              registration.map((ticket) => <TicketPassCard key={ticket._id || ticket.id} ticket={ticket}/>)
+            ) : (
+              <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+                <div className="w-14 h-14 bg-orange-50 text-[#E65100] rounded-2xl flex items-center justify-center mx-auto border border-orange-100">
+                  <Ticket className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-base text-stone-900">
+                    No active event passes
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    You haven't registered for any upcoming conclaves yet.
+                    Explore our curated calendar!
+                  </p>
+                </div>
+                <Link to="/explore">
+                  <Button variant="primary" size="sm">
+                    Explore Gatherings
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );
