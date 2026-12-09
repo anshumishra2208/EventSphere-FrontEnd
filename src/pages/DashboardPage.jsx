@@ -1,6 +1,6 @@
 import api from '@/lib/axios';
 import { formatPrice } from '@/lib/utils';
-import { Calendar, IndianRupee, PlusCircle, ShieldCheck, Ticket, User } from 'lucide-react';
+import { Calendar, IndianRupee, Link2, MapPin, PlusCircle, ShieldCheck, Ticket, Trash, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -16,7 +16,7 @@ export default function DashboardPage() {
 
   const [tab, setTab] = useState("analytics");
 
-  const isAdmin = true;
+  const isAdmin = false;
 
   const tabButtons = [
     {
@@ -284,7 +284,7 @@ export default function DashboardPage() {
               to="/create-event"
               className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
             >
-              <span>➕</span> Host New Event
+              <span><PlusCircle className="w-3.5 h-3.5"/></span> Host New Event
             </Link>
           </div>
 
@@ -310,10 +310,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Sat, Nov 15, 2026
+                      <span><Calendar className="w-3.5 h-3.5"/></span> Sat, Nov 15, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Bengaluru (In-Person)
+                      <span><MapPin className="w-3.5 h-3.5"/></span> Bengaluru (In-Person)
                     </span>
                     <span className="font-semibold text-stone-800">
                       ₹1,499
@@ -340,13 +340,13 @@ export default function DashboardPage() {
                   to="/events/next-gen-react-summit"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <span><Link2 className="w-3.5 h-3.5"/></span> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <span><Trash className="w-3.5 h-3.5"/></span> Delete
                 </button>
               </div>
             </div>
@@ -372,10 +372,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Fri, Nov 22, 2026
+                      <span><Calendar className="w-3.5 h-3.5"/></span> Fri, Nov 22, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Mumbai (In-Person)
+                      <span><MapPin className="w-3.5 h-3.5"/></span> Mumbai (In-Person)
                     </span>
                     <span className="font-semibold text-stone-800">
                       ₹799
@@ -402,13 +402,13 @@ export default function DashboardPage() {
                   to="/events/acoustic-sunset-indie-showcase"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <span><Link2 className="w-3.5 h-3.5"/></span> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <span><Trash className="w-3.5 h-3.5"/></span> Delete
                 </button>
               </div>
             </div>
@@ -434,10 +434,10 @@ export default function DashboardPage() {
 
                   <div className="flex items-center gap-4 text-xs text-stone-500">
                     <span className="flex items-center gap-1">
-                      <span>📅</span> Sat, Dec 05, 2026
+                      <span><Calendar className="w-3.5 h-3.5"/></span> Sat, Dec 05, 2026
                     </span>
                     <span className="flex items-center gap-1">
-                      <span>📍</span> Delhi NCR (Hybrid)
+                      <span><MapPin className="w-3.5 h-3.5"/></span> Delhi NCR (Hybrid)
                     </span>
                     <span className="font-semibold text-stone-800">
                       Free
@@ -464,13 +464,13 @@ export default function DashboardPage() {
                   to="/events/founders-angel-pitch-conclave"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
                 >
-                  <span>🔗</span> View
+                  <span><Link2 className="w-3.5 h-3.5"/></span> View
                 </Link>
                 <button
                   type="button"
                   className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                 >
-                  <span>🗑️</span> Delete
+                  <span><Trash className="w-3.5 h-3.5"/></span> Delete
                 </button>
               </div>
             </div>
