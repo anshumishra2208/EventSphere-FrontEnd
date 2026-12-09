@@ -14,6 +14,31 @@ export default function DashboardPage() {
     hostRating: 0,
   });
 
+  const [tab, setTab] = useState("analytics");
+
+  const isAdmin = true;
+
+  const tabButtons = [
+    {
+      id: "analytics",
+      title: "Analytics & Insights",
+      total: 0,
+      isVisible: true,
+    },
+    {
+      id: "events",
+      title: "My Created Events",
+      total: 23,
+      isVisible: true,
+    },
+    {
+      id: "admin",
+      title: "Admin Moderation Queue",
+      total: 0,
+      isVisible: isAdmin,
+    },
+  ];
+
   async function getStats() {
     try {
       const { data } = await api.get("/api/dummy/events/my/stats");
@@ -27,8 +52,8 @@ export default function DashboardPage() {
     getStats();
   }, [])
 
-  const { estimatedRevenue, hostRating, pendingSubmissions, totalAttendees, totalEvents } = stats
-  
+  const { estimatedRevenue, hostRating, pendingSubmissions, totalAttendees, totalEvents } = stats;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 pb-24">
       {/* Header */}
@@ -53,13 +78,13 @@ export default function DashboardPage() {
             to="/create-event"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
           >
-            <span><PlusCircle className="w-3.5 h-3.5"/></span> Host New Event
+            <span><PlusCircle className="w-3.5 h-3.5" /></span> Host New Event
           </Link>
           <Link
             to="/my-registrations"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 bg-[#F2F1EC] hover:bg-[#E7E5DC] text-[#222] border border-[#DDD9CE]"
           >
-            <span><Ticket className="w-3.5 h-3.5"/></span> My Passes
+            <span><Ticket className="w-3.5 h-3.5" /></span> My Passes
           </Link>
         </div>
       </div>
@@ -69,7 +94,7 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Events Organized</span>
-            <span className="text-stone-500"><Calendar className="w-4 h-4"/></span>
+            <span className="text-stone-500"><Calendar className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-black text-stone-900">{totalEvents}</p>
           <p className="text-[11px] text-stone-500">All summits, masterclasses & meets</p>
@@ -78,7 +103,7 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Total Attendees</span>
-            <span className="text-emerald-600"><User className="w-4 h-4"/></span>
+            <span className="text-emerald-600"><User className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-black text-stone-900">{totalAttendees}</p>
           <p className="text-[11px] text-emerald-600 font-semibold">Verified registrations</p>
@@ -87,7 +112,7 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Gross Booking Value</span>
-            <span className="text-[#E65100]"><IndianRupee className="w-4 h-4"/></span>
+            <span className="text-[#E65100]"><IndianRupee className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-black text-stone-900">
             {formatPrice(estimatedRevenue)}
@@ -98,7 +123,7 @@ export default function DashboardPage() {
         <div className="bg-white rounded-3xl border border-[#EBE8DF] p-5 shadow-subtle space-y-2">
           <div className="flex items-center justify-between text-stone-400">
             <span className="text-xs font-bold uppercase tracking-wider">Host Rating</span>
-            <span className="text-emerald-600"><ShieldCheck className="w-4 h-4"/></span>
+            <span className="text-emerald-600"><ShieldCheck className="w-4 h-4" /></span>
           </div>
           <p className="text-2xl font-black text-stone-900">
             {hostRating} / 5.0
@@ -109,33 +134,29 @@ export default function DashboardPage() {
 
       {/* Tabs Row */}
       <div className="flex items-center gap-2 border-b border-[#EBE8DF] pb-2">
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer bg-[#1a1a1a] text-white shadow-sm"
-        >
-          Analytics & Insights
-        </button>
+        {
+          tabButtons.map((button) =>
+            button.isVisible && <button
+              key={button.id}
+              onClick={() => setTab(button.id)}
+              type="button"
+              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                  tab === button.id
+                    ? "bg-[#1a1a1a] text-white shadow-sm"
+                    : "text-stone-600 hover:bg-stone-100"
+                }`}
+            >
+              {button.title}
+            </button>)
+        }
 
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-stone-600 hover:bg-stone-100"
-        >
-          My Created Events (3)
-        </button>
-
-        <button
-          type="button"
-          className="px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-amber-800 bg-amber-50 hover:bg-amber-100"
-        >
-          <span>🛡️</span>
-          <span>Admin Moderation Queue (3)</span>
-        </button>
       </div>
 
       {/* Overview Analytics & Created Events Content */}
       <div className="space-y-8">
         {/* Analytics Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {
+          tab==="analytics" && <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white rounded-3xl border border-[#EBE8DF] p-6 shadow-subtle space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#F2EFE8]">
               <div>
@@ -248,9 +269,12 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+        }
+        
 
         {/* My Created Events Table/List */}
-        <div className="bg-white rounded-3xl border border-[#EBE8DF] shadow-subtle overflow-hidden space-y-4">
+        {
+          tab==="events" && <div className="bg-white rounded-3xl border border-[#EBE8DF] shadow-subtle overflow-hidden space-y-4">
           <div className="p-6 border-b border-[#F2EFE8] flex items-center justify-between">
             <div>
               <h3 className="font-bold text-base text-stone-900">Events You're Organizing</h3>
@@ -452,6 +476,8 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+        }
+        
       </div>
     </div>
   );
